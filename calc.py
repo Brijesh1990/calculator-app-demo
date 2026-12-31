@@ -12,235 +12,353 @@ st.set_page_config(
 )
 
 # ---------------- SESSION STATE ----------------
+
 if "expression" not in st.session_state:
     st.session_state.expression = "0"
 
 if "history" not in st.session_state:
     st.session_state.history = []
 
-# ---------------- CSS ----------------
+
+# ---------------- RESPONSIVE CSS ----------------
+
 st.markdown("""
 <style>
 
-/* ---------------- GLOBAL ---------------- */
+/* GLOBAL RESET */
+
+* {
+    box-sizing: border-box;
+}
+
+html, body, .stApp {
+    background: #000000 !important;
+    color: #ffffff !important;
+    margin: 0;
+    padding: 0;
+}
 
 #MainMenu, footer, header {
     visibility: hidden;
 }
 
-.stApp {
-    background: #000000;
-    color: white;
-}
-
 [data-testid="stAppViewContainer"] {
-    background: #000000;
+    background: #000000 !important;
 }
 
 [data-testid="stMainBlockContainer"] {
-    padding: 12px 16px 25px !important;
+    width: 100% !important;
     max-width: 100% !important;
+    padding: 12px 12px 20px !important;
 }
 
-/* ---------------- CALCULATOR ---------------- */
+/* CALCULATOR WRAPPER */
 
 .st-key-calculator {
-    width: 100%;
-    max-width: 460px;
-    margin: 0 auto;
-    padding: 0 8px;
+    width: 100% !important;
+    max-width: 460px !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
 }
 
-/* ---------------- NAVIGATION ---------------- */
+/* TOP NAVIGATION */
 
 .top-navigation {
+    width: 100%;
+    height: 55px;
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    height: 65px;
+    justify-content: space-between;
     color: #cccccc;
-    font-size: 27px;
+    font-size: 26px;
     padding: 0 8px;
 }
 
-/* ---------------- DISPLAY ---------------- */
+/* DISPLAY */
 
 .display-area {
     width: 100%;
-    height: clamp(230px, 42vh, 410px);
+    height: clamp(190px, 35vh, 350px);
     display: flex;
-    align-items: flex-end;
     justify-content: flex-end;
-    padding: 15px 12px 35px;
-    box-sizing: border-box;
+    align-items: flex-end;
     overflow: hidden;
+    padding: 15px 8px 28px;
 }
 
 .display-number {
     color: #ffffff;
-    font-size: clamp(42px, 8vw, 65px);
+    width: 100%;
+    font-size: clamp(35px, 8vw, 62px);
     font-weight: 300;
-    line-height: 1.2;
+    line-height: 1.15;
     text-align: right;
     overflow-wrap: anywhere;
-    max-width: 100%;
+    word-break: break-word;
 }
 
-/* ---------------- KEYPAD ---------------- */
+/* KEYPAD GRID */
 
 .st-key-calculator [data-testid="stHorizontalBlock"] {
-    display: flex;
-    gap: clamp(9px, 2.5vw, 15px) !important;
-    align-items: center;
-    margin-bottom: clamp(9px, 2vw, 14px);
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    width: 100% !important;
+    gap: clamp(6px, 2vw, 13px) !important;
+    align-items: stretch !important;
+    margin-bottom: clamp(7px, 1.8vw, 12px) !important;
 }
+
+/* EQUAL COLUMN WIDTH */
 
 .st-key-calculator [data-testid="column"] {
+    flex: 1 1 0 !important;
+    width: 0 !important;
     min-width: 0 !important;
+    padding: 0 !important;
 }
+
+/* BUTTON WRAPPER */
 
 .st-key-calculator [data-testid="stButton"] {
-    width: 100%;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
 }
 
+/* CIRCULAR BUTTONS */
+
 .st-key-calculator [data-testid="stButton"] button {
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    height: auto;
-    min-height: 0;
-    padding: 0;
-    border-radius: 50%;
-    border: none;
-    background: #1c1c1e;
-    color: #ffffff;
-    font-size: clamp(25px, 5vw, 39px);
-    font-weight: 400;
-    box-shadow: none;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 1 / 1 !important;
+    min-height: 0 !important;
+
+    padding: 0 !important;
+    margin: 0 !important;
+
+    border: none !important;
+    border-radius: 50% !important;
+
+    background: #1c1c1e !important;
+    color: #ffffff !important;
+
+    font-size: clamp(23px, 5vw, 39px) !important;
+    font-weight: 400 !important;
+
+    box-shadow: none !important;
     transition: background 0.15s ease;
 }
 
+/* HOVER */
+
 .st-key-calculator [data-testid="stButton"] button:hover {
-    background: #363638;
+    background: #343437 !important;
+    color: #ffffff !important;
+}
+
+/* CLEAR BUTTON */
+
+.st-key-calculator [data-testid="stButton"] button[kind="secondary"] {
+    background: #1c1c1e !important;
+}
+
+/* EQUAL BUTTON */
+
+.st-key-calculator [data-testid="stButton"] button[kind="primary"] {
+    background: #188477 !important;
+    color: #ffffff !important;
+}
+
+.st-key-calculator [data-testid="stButton"] button[kind="primary"]:hover {
+    background: #219789 !important;
+}
+
+/* HISTORY */
+
+[data-testid="stExpander"] {
+    background: #111111;
+    border: 1px solid #292929;
+    border-radius: 10px;
     color: white;
-    border: none;
+    margin-top: 15px;
 }
 
-.st-key-calculator [data-testid="stButton"] button:active {
-    background: #555555;
-}
 
-/* ---------------- EQUALS BUTTON ---------------- */
+/* ==========================================
+   EXTRA SMALL PHONES: 320px - 374px
+========================================== */
 
-.st-key-calculator [data-testid="stButton"]
-button[kind="primary"] {
-    background: #188477;
-    color: white;
-}
-
-.st-key-calculator [data-testid="stButton"]
-button[kind="primary"]:hover {
-    background: #229b8b;
-}
-
-/* ==================================================
-   SMALL MOBILE: 0px - 479px
-================================================== */
-
-@media screen and (max-width: 479px) {
+@media screen and (max-width: 374px) {
 
     [data-testid="stMainBlockContainer"] {
-        padding: 5px 8px 15px !important;
+        padding: 5px 8px 12px !important;
     }
 
     .st-key-calculator {
-        max-width: 100%;
-        padding: 0 3px;
-    }
-
-    .top-navigation {
-        height: 55px;
-        font-size: 23px;
-    }
-
-    .display-area {
-        height: 36vh;
-        min-height: 180px;
-        max-height: 340px;
-        padding-bottom: 25px;
-    }
-
-    .display-number {
-        font-size: clamp(38px, 10vw, 55px);
-    }
-
-    .st-key-calculator [data-testid="stHorizontalBlock"] {
-        gap: 9px !important;
-        margin-bottom: 9px;
-    }
-
-    .st-key-calculator [data-testid="stButton"] button {
-        font-size: clamp(24px, 7vw, 35px);
-    }
-}
-
-/* ==================================================
-   MEDIUM MOBILE & TABLET: 480px - 767px
-================================================== */
-
-@media screen and (min-width: 480px)
-and (max-width: 767px) {
-
-    [data-testid="stMainBlockContainer"] {
-        padding: 12px 20px 25px !important;
+        width: 100% !important;
         max-width: 100% !important;
     }
 
+    .top-navigation {
+        height: 45px;
+        font-size: 22px;
+    }
+
+    .display-area {
+        height: 28vh;
+        min-height: 145px;
+        max-height: 230px;
+        padding: 10px 5px 20px;
+    }
+
+    .display-number {
+        font-size: clamp(34px, 10vw, 42px);
+    }
+
+    .st-key-calculator [data-testid="stHorizontalBlock"] {
+        gap: 7px !important;
+        margin-bottom: 7px !important;
+    }
+
+    .st-key-calculator [data-testid="stButton"] button {
+        font-size: clamp(22px, 7vw, 27px) !important;
+    }
+}
+
+
+/* ==========================================
+   STANDARD PHONES: 375px - 479px
+========================================== */
+
+@media screen and (min-width: 375px) and (max-width: 479px) {
+
+    [data-testid="stMainBlockContainer"] {
+        padding: 8px 10px 15px !important;
+    }
+
     .st-key-calculator {
-        width: 100%;
-        max-width: 430px;
-        margin: 0 auto;
-        padding: 0 8px;
+        max-width: 100% !important;
+    }
+
+    .top-navigation {
+        height: 50px;
+        font-size: 24px;
+    }
+
+    .display-area {
+        height: 31vh;
+        min-height: 175px;
+        max-height: 260px;
+        padding: 12px 6px 22px;
+    }
+
+    .display-number {
+        font-size: clamp(38px, 9vw, 48px);
+    }
+
+    .st-key-calculator [data-testid="stHorizontalBlock"] {
+        gap: 8px !important;
+        margin-bottom: 8px !important;
+    }
+
+    .st-key-calculator [data-testid="stButton"] button {
+        font-size: clamp(25px, 7vw, 32px) !important;
+    }
+}
+
+
+/* ==========================================
+   LARGE PHONES: 480px - 599px
+========================================== */
+
+@media screen and (min-width: 480px) and (max-width: 599px) {
+
+    [data-testid="stMainBlockContainer"] {
+        padding: 10px 15px 18px !important;
+    }
+
+    .st-key-calculator {
+        max-width: 430px !important;
+    }
+
+    .top-navigation {
+        height: 58px;
+        font-size: 25px;
+    }
+
+    .display-area {
+        height: 33vh;
+        min-height: 200px;
+        max-height: 290px;
+    }
+
+    .display-number {
+        font-size: clamp(44px, 8vw, 55px);
+    }
+
+    .st-key-calculator [data-testid="stHorizontalBlock"] {
+        gap: 10px !important;
+        margin-bottom: 10px !important;
+    }
+
+    .st-key-calculator [data-testid="stButton"] button {
+        font-size: clamp(28px, 6vw, 36px) !important;
+    }
+}
+
+
+/* ==========================================
+   TABLETS: 600px - 767px
+========================================== */
+
+@media screen and (min-width: 600px) and (max-width: 767px) {
+
+    [data-testid="stMainBlockContainer"] {
+        padding: 15px 20px 20px !important;
+    }
+
+    .st-key-calculator {
+        max-width: 430px !important;
     }
 
     .top-navigation {
         height: 65px;
-        font-size: 25px;
+        font-size: 27px;
     }
 
     .display-area {
         height: 35vh;
         min-height: 230px;
         max-height: 330px;
-        padding: 15px 12px 30px;
     }
 
     .display-number {
-        font-size: clamp(45px, 8vw, 58px);
+        font-size: 55px;
     }
 
     .st-key-calculator [data-testid="stHorizontalBlock"] {
         gap: 12px !important;
-        margin-bottom: 12px;
+        margin-bottom: 12px !important;
     }
 
     .st-key-calculator [data-testid="stButton"] button {
-        width: 100%;
-        aspect-ratio: 1 / 1;
-        min-height: 0;
-        border-radius: 50%;
-        font-size: clamp(28px, 5.5vw, 36px);
+        font-size: 35px !important;
     }
 }
 
-/* ==================================================
-   TABLET & SMALL DESKTOP: 768px - 899px
-================================================== */
 
-@media screen and (min-width: 768px)
-and (max-width: 899px) {
+/* ==========================================
+   TABLETS: 768px - 899px
+========================================== */
+
+@media screen and (min-width: 768px) and (max-width: 899px) {
 
     .st-key-calculator {
-        max-width: 460px;
+        max-width: 450px !important;
     }
 
     .display-area {
@@ -248,15 +366,19 @@ and (max-width: 899px) {
     }
 }
 
-/* ==================================================
-   DESKTOP: 900px AND ABOVE
-================================================== */
+
+/* ==========================================
+   DESKTOP: 900px+
+========================================== */
 
 @media screen and (min-width: 900px) {
 
+    [data-testid="stMainBlockContainer"] {
+        padding-top: 20px !important;
+    }
+
     .st-key-calculator {
-        max-width: 460px;
-        margin: 0 auto;
+        max-width: 460px !important;
     }
 
     .display-area {
@@ -264,6 +386,27 @@ and (max-width: 899px) {
     }
 }
 
+
+/* ==========================================
+   SHORT SCREEN HEIGHTS
+========================================== */
+
+@media screen and (max-height: 650px) {
+
+    .display-area {
+        height: 23vh;
+        min-height: 110px;
+        max-height: 180px;
+    }
+
+    .top-navigation {
+        height: 42px;
+    }
+
+    .st-key-calculator [data-testid="stHorizontalBlock"] {
+        margin-bottom: 6px !important;
+    }
+}
 
 </style>
 """, unsafe_allow_html=True)
@@ -309,13 +452,15 @@ def safe_eval(expression):
                 return node.value
 
         if isinstance(node, ast.BinOp):
+
             op = type(node.op)
 
             if op in operators:
+
                 a = calculate(node.left)
                 b = calculate(node.right)
 
-                if op in (ast.Pow,) and abs(b) > 100:
+                if op == ast.Pow and abs(b) > 100:
                     raise ValueError()
 
                 result = operators[op](a, b)
@@ -329,6 +474,7 @@ def safe_eval(expression):
                 return result
 
         if isinstance(node, ast.UnaryOp):
+
             op = type(node.op)
 
             if op in unary:
@@ -355,7 +501,9 @@ def handle_button(value):
         return
 
     if value == "=":
+
         try:
+
             result = safe_eval(current)
 
             st.session_state.history.append(
@@ -376,10 +524,12 @@ def handle_button(value):
         current = "0"
 
     if current == "0":
+
         if value in "0123456789":
             current = value
         else:
             current += value
+
     else:
         current += value
 
@@ -390,7 +540,6 @@ def handle_button(value):
 
 with st.container(key="calculator"):
 
-    # Top icons
     st.markdown("""
     <div class="top-navigation">
         <span>◷</span>
@@ -421,7 +570,7 @@ with st.container(key="calculator"):
 
     for r, row in enumerate(buttons):
 
-        cols = st.columns(4, gap="small")
+        cols = st.columns(4, gap=None)
 
         for c, value in enumerate(row):
 
